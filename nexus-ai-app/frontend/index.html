@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <title>Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="highlightTheme">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="top-actions">
+                    <button class="icon-btn menu-toggle" id="menuToggle" style="display: none;">☰</button>
+                    <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Toggle Dark Mode">🌙</button>
+                </div>
+                <div class="anmol-logo">
+                    <svg class="prism-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M50 8L8 92H92L50 8Z" fill="var(--accent-color)"/>
+                        <path d="M50 16V92" stroke="var(--bg-app)"/>
+                        <path d="M22 84L50 50L78 84" stroke="var(--bg-app)"/>
+                        <path d="M30 76H70" stroke="var(--bg-app)"/>
+                        <path d="M50 34L64 76" stroke="var(--bg-app)"/>
+                        <path d="M36 76L50 34" stroke="var(--bg-app)"/>
+                        <circle cx="50" cy="50" r="10" stroke="var(--bg-app)" stroke-width="2"/>
+                    </svg>
+                </div>
+                <button class="new-chat-btn" id="newChatBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    New Chat
+                </button>
+                <button class="clear-all-btn" id="clearAllBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    Clear All
+                </button>
+            </div>
+            <div class="chat-history-list" id="chatHistoryList">
+                </div>
+        </aside>
+
+        <main class="chat-area">
+            <div class="chat-header">
+                <h1>
+                    <svg class="prism-icon-header" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M50 8L8 92H92L50 8Z" fill="var(--accent-color)"/>
+                        <path d="M50 16V92" stroke="var(--bg-app)"/>
+                        <path d="M22 84L50 50L78 84" stroke="var(--bg-app)"/>
+                        <path d="M30 76H70" stroke="var(--bg-app)"/>
+                        <path d="M50 34L64 76" stroke="var(--bg-app)"/>
+                        <path d="M36 76L50 34" stroke="var(--bg-app)"/>
+                        <circle cx="50" cy="50" r="10" stroke="var(--bg-app)" stroke-width="2"/>
+                    </svg>
+                </h1>
+                <div class="header-actions">
+                    <button class="icon-btn export-btn" id="exportChatBtn" title="Export Current Chat">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                    <button class="icon-btn delete-btn" id="deleteChatBtn" title="Delete Current Chat">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                    <div class="status">
+                        <div class="status-dot" id="statusDot"></div>
+                        <span id="statusText">Connecting...</span>
+                        <div class="model-status-tooltip" id="modelStatusTooltip" style="display: none;">Model: <span id="modelStatusText">Unknown</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                </div>
+
+            <div class="input-area">
+                <div class="suggestion-chips" id="suggestionChips">
+                    <button class="suggestion-chip" data-prompt="Explain quantum computing in simple terms">⚛️ Quantum Computing</button>
+                    <button class="suggestion-chip" data-prompt="Write a Python function to reverse a string">🐍 Reverse String</button>
+                    <button class="suggestion-chip" data-prompt="Give me ideas for a startup">💡 Startup Ideas</button>
+                    <button class="suggestion-chip" data-prompt="What is the meaning of life?">🤔 Meaning of Life</button>
+                </div>
+                <div class="stop-container" id="stopContainer" style="display: none;">
+                    <button id="stopBtn" class="stop-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12"></rect></svg>
+                        Stop generating
+                    </button>
+                </div>
+                <div class="input-container">
+                    <textarea id="messageInput" placeholder="Message... (Ctrl+Enter to send)" rows="1"></textarea>
+                    <button id="voiceBtn" class="voice-btn" title="Use voice input">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                    </button>
+                    <button id="sendBtn" class="send-btn" title="Send message (Ctrl+Enter)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                    </button>
+                </div>
+                <div class="disclaimer">Check important info. Assistant may provide inaccurate information.</div>
+            </div>
+        </main>
+    </div>
+
+    <div id="voiceOverlay" class="voice-overlay" style="display: none;">
+        <div class="voice-overlay-content">
+            <div class="voice-logo">
+                <svg class="voice-prism-icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M50 8L8 92H92L50 8Z" fill="var(--accent-color)"/>
+                    <path d="M50 16V92" stroke="var(--bg-app)"/>
+                    <path d="M22 84L50 50L78 84" stroke="var(--bg-app)"/>
+                    <path d="M30 76H70" stroke="var(--bg-app)"/>
+                    <path d="M50 34L64 76" stroke="var(--bg-app)"/>
+                    <path d="M36 76L50 34" stroke="var(--bg-app)"/>
+                    <circle cx="50" cy="50" r="10" stroke="var(--bg-app)" stroke-width="2"/>
+                </svg>
+            </div>
+            <p class="voice-status">Listening...</p>
+            <button class="voice-cancel-btn" id="voiceCancelBtn">Cancel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
